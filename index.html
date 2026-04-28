@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Padel Academy Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F5F2EC;
+    --surface: #FDFBF7;
+    --text: #1A1814;
+    --text-muted: #7A7469;
+    --accent: #2E6B4F;
+    --accent-light: #EAF2ED;
+    --accent-hover: #245A40;
+    --border: rgba(26,24,20,0.12);
+    --border-strong: rgba(26,24,20,0.25);
+    --radius: 14px;
+    --transition: 0.2s ease;
+  }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 1.5rem 1rem 4rem;
+  }
+  .container { width: 100%; max-width: 580px; animation: fadeUp 0.5s ease both; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+  .header { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 1.2rem; }
+  .brand-icon { width: 36px; height: 36px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .brand-icon svg { width: 20px; height: 20px; fill: #fff; }
+  .brand-name { font-family: 'DM Serif Display', serif; font-size: 17px; color: var(--text); letter-spacing: -0.01em; }
+  h1 { font-family: 'DM Serif Display', serif; font-size: clamp(24px, 5vw, 36px); font-weight: 400; line-height: 1.2; color: var(--text); margin-bottom: 8px; letter-spacing: -0.02em; }
+  h1 em { font-style: italic; color: var(--accent); }
+  .header-sub { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+  .progress-track { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem; }
+  .step { display: none; }
+  .step.active { display: block; animation: stepIn 0.3s ease both; }
+  @keyframes stepIn { from { opacity:0; transform:translateX(10px); } to { opacity:1; transform:translateX(0); } }
+
+  .q-block { margin-bottom: 1.75rem; }
+  .q-block:last-child { margin-bottom: 0; }
+  .q-label { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 4px; line-height: 1.4; }
+  .q-hint { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    border: 1px solid var(--border-strong); border-radius: 100px;
+    padding: 9px 18px; font-size: 14px; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; background: transparent; color: var(--text);
+    transition: var(--transition); font-weight: 400;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .pill:hover { border-color: var(--accent); color: var(--accent); }
+  .pill.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+
+  .goals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 420px) { .goals-grid { grid-template-columns: repeat(2, 1fr); } }
+  .goal-card {
+    border: 1px solid var(--border-strong); border-radius: var(--radius);
+    padding: 14px 10px; cursor: pointer; text-align: center;
+    transition: var(--transition); background: transparent;
+    font-family: 'DM Sans', sans-serif; color: var(--text);
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .goal-card:hover { border-color: var(--accent); background: var(--accent-light); }
+  .goal-card.on { background: var(--accent-light); border-color: var(--accent); }
+  .goal-card.on .gc-label { color: var(--accent); font-weight: 500; }
+  .gc-emoji { font-size: 22px; margin-bottom: 6px; display: block; }
+  .gc-label { font-size: 13px; font-weight: 500; display: block; }
+  .gc-sub { font-size: 11px; color: var(--text-muted); display: block; margin-top: 2px; }
+
+  .range-block { margin-top: 0.75rem; }
+  .range-display { font-family: 'DM Serif Display', serif; font-size: 30px; color: var(--accent); margin-bottom: 12px; letter-spacing: -0.02em; }
+  input[type=range] { -webkit-appearance: none; width: 100%; height: 4px; background: var(--border-strong); border-radius: 2px; outline: none; cursor: pointer; touch-action: manipulation; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent); cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent); cursor: pointer; }
+  .range-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+
+  /* Rank list — tap buttons instead of drag on mobile */
+  .rank-list { display: flex; flex-direction: column; gap: 6px; }
+  .rank-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px; border: 1px solid var(--border);
+    border-radius: 10px; background: var(--surface);
+    font-size: 14px; color: var(--text);
+    transition: var(--transition); user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .rank-item.drag-over { border-color: var(--accent); background: var(--accent-light); }
+  .rank-item.dragging { opacity: 0.4; }
+  .rank-num { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .rank-label { flex: 1; }
+  .rank-btns { display: flex; flex-direction: column; gap: 2px; margin-left: auto; }
+  .rank-btn { background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 14px; padding: 2px 6px; line-height: 1; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .rank-btn:hover { color: var(--accent); }
+  .rank-handle { color: var(--text-muted); font-size: 16px; cursor: grab; display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .rank-handle { display: block; }
+    .rank-item { cursor: grab; }
+  }
+
+  textarea, .text-input {
+    width: 100%; border: 1px solid var(--border-strong); border-radius: 10px;
+    padding: 12px 16px; font-size: 16px; font-family: 'DM Sans', sans-serif;
+    color: var(--text); background: transparent; outline: none;
+    resize: vertical; transition: var(--transition); line-height: 1.6;
+    -webkit-appearance: none;
+  }
+  textarea { min-height: 90px; }
+  textarea:focus, .text-input:focus { border-color: var(--accent); }
+
+  .nav { display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem; }
+  .btn {
+    border: 1px solid var(--border-strong); border-radius: 100px;
+    padding: 12px 28px; font-size: 15px; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; background: transparent; color: var(--text);
+    transition: var(--transition); font-weight: 500;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .btn:hover { background: var(--bg); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-back { visibility: hidden; }
+  .btn-back.visible { visibility: visible; }
+
+  .step-dot-wrap { display: flex; gap: 6px; align-items: center; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); transition: var(--transition); }
+  .dot.active { background: var(--accent); width: 18px; border-radius: 3px; }
+
+  .thanks { text-align: center; padding: 1rem 0 0.5rem; }
+  .thanks-icon { width: 64px; height: 64px; background: var(--accent-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 28px; }
+  .thanks h2 { font-family: 'DM Serif Display', serif; font-size: 26px; font-weight: 400; margin-bottom: 10px; letter-spacing: -0.02em; }
+  .thanks p { font-size: 14px; color: var(--text-muted); line-height: 1.6; max-width: 360px; margin: 0 auto 1.5rem; }
+
+  .summary-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; text-align: left; margin-top: 1rem; }
+  .summary-title { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 1rem; }
+  .summary-row { display: flex; gap: 8px; font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--border); line-height: 1.5; flex-wrap: wrap; }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .sk { color: var(--text-muted); flex-shrink: 0; min-width: 110px; }
+
+  .dl-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; margin-top: 1.25rem;
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 100px; padding: 14px 20px;
+    font-size: 15px; font-family: 'DM Sans', sans-serif; font-weight: 500;
+    cursor: pointer; transition: var(--transition);
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .dl-btn:hover { background: var(--accent-hover); }
+  .dl-btn svg { width: 18px; height: 18px; fill: #fff; flex-shrink: 0; }
+
+  .footer-note { text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 2rem; }
+  .submit-status { margin-top: 1rem; font-size: 13px; color: var(--text-muted); }
+  .submit-status.success { color: var(--accent); }
+  .submit-status.error { color: #a13b2b; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+      </div>
+      <span class="brand-name">Padel Academy Egypt</span>
+    </div>
+    <h1>Help us build something <em>great</em> for padel in Egypt</h1>
+    <p class="header-sub">2 minutes. 6 questions. Your answers shape every decision we make.</p>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="step-label">Step 1 of 6</span>
+      <span id="pct-label">17%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="prog" style="width:17%"></div>
+    </div>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="step active card" id="s1">
+    <div class="q-block">
+      <div class="q-label">How long have you been playing padel?</div>
+      <div class="q-hint">Pick one</div>
+      <div class="pills" data-name="experience" data-multi="false">
+        <button type="button" class="pill" data-val="Less than 6 months">Less than 6 months</button>
+        <button type="button" class="pill" data-val="6–12 months">6–12 months</button>
+        <button type="button" class="pill" data-val="1–3 years">1–3 years</button>
+        <button type="button" class="pill" data-val="3+ years">3+ years</button>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">How often do you play?</div>
+      <div class="q-hint">Pick one</div>
+      <div class="pills" data-name="frequency" data-multi="false">
+        <button type="button" class="pill" data-val="Occasionally">Occasionally</button>
+        <button type="button" class="pill" data-val="Once a week">Once a week</button>
+        <button type="button" class="pill" data-val="2–3x a week">2–3x a week</button>
+        <button type="button" class="pill" data-val="Almost daily">Almost daily</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step card" id="s2">
+    <div class="q-block">
+      <div class="q-label">What are you mainly looking for in a new academy?</div>
+      <div class="q-hint">Select all that apply</div>
+      <div class="goals-grid" data-name="goals" data-multi="true">
+        <button type="button" class="goal-card" data-val="Improve my game"><span class="gc-emoji">🎯</span><span class="gc-label">Improve</span><span class="gc-sub">Coaching & drills</span></button>
+        <button type="button" class="goal-card" data-val="Compete"><span class="gc-emoji">🏆</span><span class="gc-label">Compete</span><span class="gc-sub">Tournaments</span></button>
+        <button type="button" class="goal-card" data-val="Social & fun"><span class="gc-emoji">🤝</span><span class="gc-label">Social</span><span class="gc-sub">Meet people</span></button>
+        <button type="button" class="goal-card" data-val="Fitness"><span class="gc-emoji">💪</span><span class="gc-label">Fitness</span><span class="gc-sub">Stay active</span></button>
+        <button type="button" class="goal-card" data-val="Kids & family"><span class="gc-emoji">👨‍👩‍👧</span><span class="gc-label">Family</span><span class="gc-sub">Kids programs</span></button>
+        <button type="button" class="goal-card" data-val="Go pro"><span class="gc-emoji">📈</span><span class="gc-label">Go pro</span><span class="gc-sub">Elite level</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="step card" id="s3">
+    <div class="q-block">
+      <div class="q-label">Which services matter most to you?</div>
+      <div class="q-hint">Select all that apply</div>
+      <div class="pills" data-name="services" data-multi="true">
+        <button type="button" class="pill" data-val="Private coaching">Private coaching</button>
+        <button type="button" class="pill" data-val="Group classes">Group classes</button>
+        <button type="button" class="pill" data-val="Membership plans">Membership plans</button>
+        <button type="button" class="pill" data-val="Video analysis">Video analysis</button>
+        <button type="button" class="pill" data-val="Tournaments">Tournaments</button>
+        <button type="button" class="pill" data-val="Kids academy">Kids academy</button>
+        <button type="button" class="pill" data-val="Fitness & conditioning">Fitness & conditioning</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="step card" id="s4">
+    <div class="q-block">
+      <div class="q-label">When do you prefer to play?</div>
+      <div class="q-hint">Select all that apply</div>
+      <div class="pills" data-name="timing" data-multi="true">
+        <button type="button" class="pill" data-val="Morning (9am–12pm)">Morning (9am–12pm)</button>
+        <button type="button" class="pill" data-val="Afternoon (12–5pm)">Afternoon (12–5pm)</button>
+        <button type="button" class="pill" data-val="Evening (5–9pm)">Evening (5–9pm)</button>
+        <button type="button" class="pill" data-val="Late night (9pm+)">Late night (9pm+)</button>
+        <button type="button" class="pill" data-val="Weekends mainly">Weekends mainly</button>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Monthly budget for an academy membership?</div>
+      <div class="q-hint">Drag the slider</div>
+      <div class="range-block">
+        <div class="range-display" id="budget-display">EGP 4,500 / month</div>
+        <input type="range" min="4500" max="20000" step="500" value="4500" id="budget-slider">
+        <div class="range-labels"><span>EGP 4,500</span><span>EGP 20,000+</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 5 -->
+  <div class="step card" id="s5">
+    <div class="q-block">
+      <div class="q-label">What matters most when choosing an academy?</div>
+      <div class="q-hint">Tap the arrows to rank — most important at the top</div>
+      <div class="rank-list" id="rank-list">
+        <div class="rank-item" draggable="true" data-val="Court quality">
+          <span class="rank-num">1</span>
+          <span class="rank-label">Court quality & facilities</span>
+          <div class="rank-btns"><button type="button" class="rank-btn" onclick="moveRank(this,-1)">▲</button><button type="button" class="rank-btn" onclick="moveRank(this,1)">▼</button></div>
+          <span class="rank-handle">⠿</span>
+        </div>
+        <div class="rank-item" draggable="true" data-val="Coach quality">
+          <span class="rank-num">2</span>
+          <span class="rank-label">Coach quality</span>
+          <div class="rank-btns"><button type="button" class="rank-btn" onclick="moveRank(this,-1)">▲</button><button type="button" class="rank-btn" onclick="moveRank(this,1)">▼</button></div>
+          <span class="rank-handle">⠿</span>
+        </div>
+        <div class="rank-item" draggable="true" data-val="Location">
+          <span class="rank-num">3</span>
+          <span class="rank-label">Location & accessibility</span>
+          <div class="rank-btns"><button type="button" class="rank-btn" onclick="moveRank(this,-1)">▲</button><button type="button" class="rank-btn" onclick="moveRank(this,1)">▼</button></div>
+          <span class="rank-handle">⠿</span>
+        </div>
+        <div class="rank-item" draggable="true" data-val="Pricing">
+          <span class="rank-num">4</span>
+          <span class="rank-label">Pricing & value</span>
+          <div class="rank-btns"><button type="button" class="rank-btn" onclick="moveRank(this,-1)">▲</button><button type="button" class="rank-btn" onclick="moveRank(this,1)">▼</button></div>
+          <span class="rank-handle">⠿</span>
+        </div>
+        <div class="rank-item" draggable="true" data-val="Community">
+          <span class="rank-num">5</span>
+          <span class="rank-label">Community & social vibe</span>
+          <div class="rank-btns"><button type="button" class="rank-btn" onclick="moveRank(this,-1)">▲</button><button type="button" class="rank-btn" onclick="moveRank(this,1)">▼</button></div>
+          <span class="rank-handle">⠿</span>
+        </div>
+        <div class="rank-item" draggable="true" data-val="Amenities">
+          <span class="rank-num">6</span>
+          <span class="rank-label">Amenities (café, showers…)</span>
+          <div class="rank-btns"><button type="button" class="rank-btn" onclick="moveRank(this,-1)">▲</button><button type="button" class="rank-btn" onclick="moveRank(this,1)">▼</button></div>
+          <span class="rank-handle">⠿</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 6 -->
+  <div class="step card" id="s6">
+    <div class="q-block">
+      <div class="q-label">Anything missing from padel in Egypt that you wish existed?</div>
+      <div class="q-hint">This is the most valuable question — be specific</div>
+      <textarea id="open-text" placeholder="E.g. ladies-only sessions, corporate packages, summer camps for kids..."></textarea>
+    </div>
+    <div class="q-block">
+      <div class="q-label">Can we follow up with you? <span style="font-weight:300;color:var(--text-muted)">(optional)</span></div>
+      <input type="text" class="text-input" id="contact-info" placeholder="Name or WhatsApp number">
+    </div>
+  </div>
+
+  <!-- Thank you -->
+  <div class="step" id="s-done">
+    <div class="thanks">
+      <div class="thanks-icon">🎾</div>
+      <h2>You're amazing, thank you!</h2>
+      <p>Your input goes directly into building Egypt's best padel academy. We'll be in touch soon.</p>
+      <p class="submit-status" id="submit-status">Saving your response...</p>
+      <button type="button" class="dl-btn" id="dl-btn" onclick="downloadExcel()">
+        <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zm-8 2V5h2v6h1.17L12 13.17 9.83 11H11zm-6 7h14v2H5v-2z"/></svg>
+        Download my responses (.xlsx)
+      </button>
+    </div>
+    <div class="summary-box">
+      <div class="summary-title">Your responses</div>
+      <div id="summary-rows"></div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <div class="nav" id="nav-bar">
+    <button type="button" class="btn btn-back" id="btn-back" onclick="goBack()">← Back</button>
+    <div class="step-dot-wrap" id="dots"></div>
+    <button type="button" class="btn btn-primary" id="btn-next" onclick="goNext()">Next →</button>
+  </div>
+
+  <p class="footer-note">Your responses are confidential and used only to shape the academy.</p>
+</div>
+
+<script>
+// Paste your deployed Google Apps Script Web App URL here.
+// Example: https://script.google.com/macros/s/AKfycb.../exec
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzy2QTPUZfazgfAD5GCqBnEDqAPRvK1-saYfeDwnFakDjZ8nBsbfEQUJPSlnhJa_pel/exec';
+
+const TOTAL = 6;
+let current = 1;
+const answers = {};
+
+// Dots
+(function() {
+  const wrap = document.getElementById('dots');
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 1 ? ' active' : '');
+    d.id = 'dot' + i;
+    wrap.appendChild(d);
+  }
+})();
+
+// Pills & cards
+document.querySelectorAll('.pills[data-multi], .goals-grid[data-multi]').forEach(container => {
+  const multi = container.dataset.multi === 'true';
+  container.querySelectorAll('.pill, .goal-card').forEach(item => {
+    item.addEventListener('click', () => {
+      if (!multi) container.querySelectorAll('.on').forEach(s => s.classList.remove('on'));
+      item.classList.toggle('on');
+      answers[container.dataset.name] = [...container.querySelectorAll('.on')].map(s => s.dataset.val);
+    });
+  });
+});
+
+// Budget slider
+document.getElementById('budget-slider').addEventListener('input', function() {
+  const v = parseInt(this.value);
+  const label = 'EGP ' + v.toLocaleString() + (v === 20000 ? '+' : '') + ' / month';
+  document.getElementById('budget-display').textContent = label;
+  answers['budget'] = 'EGP ' + v.toLocaleString() + (v === 20000 ? '+' : '');
+});
+answers['budget'] = 'EGP 4,500';
+
+// Rank — tap buttons (works on mobile)
+function moveRank(btn, dir) {
+  const item = btn.closest('.rank-item');
+  const list = item.parentNode;
+  const items = [...list.querySelectorAll('.rank-item')];
+  const idx = items.indexOf(item);
+  const target = items[idx + dir];
+  if (!target) return;
+  if (dir === -1) list.insertBefore(item, target);
+  else list.insertBefore(target, item);
+  updateRankNumbers();
+}
+
+// Rank — drag (works on desktop)
+let dragSrc = null;
+document.querySelectorAll('.rank-item').forEach(el => {
+  el.addEventListener('dragstart', e => { dragSrc = el; setTimeout(() => el.classList.add('dragging'), 0); });
+  el.addEventListener('dragend', () => { el.classList.remove('dragging'); document.querySelectorAll('.rank-item').forEach(r => r.classList.remove('drag-over')); updateRankNumbers(); });
+  el.addEventListener('dragover', e => { e.preventDefault(); document.querySelectorAll('.rank-item').forEach(r => r.classList.remove('drag-over')); el.classList.add('drag-over'); });
+  el.addEventListener('drop', e => {
+    e.preventDefault();
+    if (dragSrc && dragSrc !== el) {
+      const list = el.parentNode;
+      const items = [...list.children];
+      const si = items.indexOf(dragSrc), ti = items.indexOf(el);
+      if (si < ti) list.insertBefore(dragSrc, el.nextSibling);
+      else list.insertBefore(dragSrc, el);
+    }
+  });
+});
+
+function updateRankNumbers() {
+  document.querySelectorAll('#rank-list .rank-item').forEach((el, i) => {
+    el.querySelector('.rank-num').textContent = i + 1;
+  });
+}
+
+// Navigation
+function updateUI() {
+  const prog = Math.round((current / TOTAL) * 100);
+  document.getElementById('prog').style.width = prog + '%';
+  document.getElementById('step-label').textContent = current <= TOTAL ? 'Step ' + current + ' of ' + TOTAL : 'Done!';
+  document.getElementById('pct-label').textContent = Math.min(prog, 100) + '%';
+  document.getElementById('btn-back').className = 'btn btn-back' + (current > 1 && current <= TOTAL ? ' visible' : '');
+  document.getElementById('btn-next').textContent = current === TOTAL ? 'Submit ✓' : 'Next →';
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.getElementById('dot' + i);
+    if (d) d.className = 'dot' + (i === current ? ' active' : '');
+  }
+}
+
+function show(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  const id = n <= TOTAL ? 's' + n : 's-done';
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+}
+
+function goNext() {
+  if (current === TOTAL) {
+    collectFinal();
+
+    // 🔥 SEND DATA TO GOOGLE SHEETS
+    fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      body: new URLSearchParams({
+        experience: (answers.experience || []).join(", "),
+        frequency: (answers.frequency || []).join(", "),
+        goals: (answers.goals || []).join(", "),
+        services: (answers.services || []).join(", "),
+        timing: (answers.timing || []).join(", "),
+        budget: answers.budget || "",
+        priorities: (answers.priorities || []).join(" > "),
+        suggestions: answers.open_feedback || "",
+        contact: answers.contact || ""
+      })
+    })
+    .then(res => res.text())
+    .then(data => {
+      console.log("SUCCESS:", data);
+    })
+    .catch(err => {
+      console.error("ERROR:", err);
+      alert("Something went wrong sending data to Google Sheets");
+    });
+
+    current++;
+    show(current);
+    document.getElementById('nav-bar').style.display = 'none';
+    document.querySelector('.footer-note').style.display = 'none';
+    document.getElementById('prog').style.width = '100%';
+    document.getElementById('step-label').textContent = 'Complete!';
+    document.getElementById('pct-label').textContent = '100%';
+    return;
+  }
+
+  current++;
+  show(current);
+  updateUI();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBack() {
+  if (current > 1 && current <= TOTAL) {
+    current--;
+    show(current);
+    updateUI();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function collectFinal() {
+  answers['open_feedback'] = document.getElementById('open-text').value.trim();
+  answers['contact'] = document.getElementById('contact-info').value.trim();
+  answers['priorities'] = [...document.querySelectorAll('#rank-list .rank-item')].map(el => el.dataset.val);
+
+  const labels = {
+    experience: 'Playing experience',
+    frequency: 'Play frequency',
+    goals: 'Goals',
+    services: 'Desired services',
+    timing: 'Preferred timing',
+    budget: 'Monthly budget',
+    priorities: 'Priorities (ranked)',
+    open_feedback: 'Suggestions',
+    contact: 'Contact'
+  };
+
+  const rows = document.getElementById('summary-rows');
+  rows.innerHTML = Object.entries(answers).map(([k, v]) => {
+    if (!v || (Array.isArray(v) && !v.length)) return '';
+    const val = Array.isArray(v) ? v.join(', ') : v;
+    return '<div class="summary-row"><span class="sk">' + (labels[k] || k) + '</span><span>' + val + '</span></div>';
+  }).join('');
+}
+
+
+function buildSubmissionPayload() {
+  return {
+    timestamp: new Date().toLocaleString('en-GB'),
+    experience: (answers.experience || []).join(', '),
+    frequency: (answers.frequency || []).join(', '),
+    goals: (answers.goals || []).join(', '),
+    services: (answers.services || []).join(', '),
+    timing: (answers.timing || []).join(', '),
+    budget: answers.budget || '',
+    priorities: (answers.priorities || []).join(' > '),
+    suggestions: answers.open_feedback || '',
+    contact: answers.contact || ''
+  };
+}
+
+async function submitToGoogleSheets() {
+  const status = document.getElementById('submit-status');
+
+  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes('PASTE_YOUR')) {
+    status.textContent = 'Response is ready, but Google Sheets is not connected yet. Paste your Apps Script URL in the HTML file.';
+    status.className = 'submit-status error';
+    return;
+  }
+
+  try {
+    await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(buildSubmissionPayload())
+    });
+    status.textContent = '✓ Response saved to Google Sheets.';
+    status.className = 'submit-status success';
+  } catch (error) {
+    console.error(error);
+    status.textContent = 'Could not save automatically. You can still download the Excel file.';
+    status.className = 'submit-status error';
+  }
+}
+
+// ── Excel download (pure JS, no library needed) ──────────────────────────────
+function downloadExcel() {
+  const a = answers;
+  const ts = new Date().toLocaleString('en-GB');
+
+  const headers = ['Timestamp','Experience','Frequency','Goals','Services','Timing','Budget','Priorities (1→6)','Suggestions','Contact'];
+  const row = [
+    ts,
+    (a.experience||[]).join(', '),
+    (a.frequency||[]).join(', '),
+    (a.goals||[]).join(', '),
+    (a.services||[]).join(', '),
+    (a.timing||[]).join(', '),
+    a.budget||'',
+    (a.priorities||[]).join(' > '),
+    a.open_feedback||'',
+    a.contact||''
+  ];
+
+  // Build a minimal XLSX using XML (Office Open XML)
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+  const sharedStrings = [];
+  const strIdx = {};
+  function si(val) {
+    const s = String(val);
+    if (strIdx[s] === undefined) { strIdx[s] = sharedStrings.length; sharedStrings.push(s); }
+    return strIdx[s];
+  }
+
+  // Pre-register all strings
+  [...headers, ...row].forEach(si);
+
+  const toCell = (col, rowN, val) => `<c r="${col}${rowN}" t="s"><v>${si(val)}</v></c>`;
+  const cols = ['A','B','C','D','E','F','G','H','I','J'];
+
+  const headerRow = '<row r="1">' + headers.map((h,i) => toCell(cols[i], 1, h)).join('') + '</row>';
+  const dataRow   = '<row r="2">' + row.map((v,i) => toCell(cols[i], 2, v)).join('') + '</row>';
+
+  const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<sheetData>${headerRow}${dataRow}</sheetData>
+</worksheet>`;
+
+  const sharedXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="${sharedStrings.length}" uniqueCount="${sharedStrings.length}">
+${sharedStrings.map(s => `<si><t xml:space="preserve">${esc(s)}</t></si>`).join('')}
+</sst>`;
+
+  const wbXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheets><sheet name="Responses" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`;
+
+  const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>
+</Relationships>`;
+
+  const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>
+</Types>`;
+
+  const pkgRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+  // Zip it using JSZip
+  const script = document.createElement('script');
+  script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+  script.onload = function() {
+    const zip = new JSZip();
+    zip.file('[Content_Types].xml', contentTypes);
+    zip.folder('_rels').file('.rels', pkgRels);
+    const xl = zip.folder('xl');
+    xl.file('workbook.xml', wbXml);
+    xl.file('sharedStrings.xml', sharedXml);
+    xl.folder('_rels').file('workbook.xml.rels', wbRels);
+    xl.folder('worksheets').file('sheet1.xml', sheetXml);
+
+    zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }).then(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'padel_survey_response.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      document.getElementById('dl-btn').textContent = '✓ Downloaded!';
+    });
+  };
+  document.head.appendChild(script);
+}
+
+updateUI();
+</script>
+</body>
+</html>
